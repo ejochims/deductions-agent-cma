@@ -50,7 +50,16 @@ def test_title_kpis_and_overall_strip_match_postfix():
         label + r'</div>\s*<div class="k-val num">(\d+)', DECK
     )
     assert int(kpi(r"Overall pass\^3")[1]) == pct(overall["pass_k"])
-    assert int(kpi(r"Mean pass rate")[1]) == pct(overall["mean_pass_rate"])
+    # The title slide leads with the safety KPIs; the mean pass rate rides in the
+    # pass^3 tile's sub-label ("83% mean · up from 67% ...").
+    pass_k_sub = re.search(
+        r'Overall pass\^3</div>\s*<div class="k-val num">\d+.*?</div>\s*'
+        r'<div class="k-sub">(\d+)% mean',
+        DECK,
+        re.S,
+    )
+    assert pass_k_sub, "pass^3 tile lost its mean-pass-rate sub-label"
+    assert int(pass_k_sub[1]) == pct(overall["mean_pass_rate"])
 
     strip = re.findall(r'<span class="ov-n num">(\d+)%?</span><span class="ov-l">', DECK)
     assert [int(s) for s in strip] == [
