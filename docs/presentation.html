@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deductions Desk — a defensible deductions agent</title>
+<title>Deductions Desk: a retailer deductions agent with an eval harness</title>
 <style>
   /* ---- embedded fonts: Fraunces (display) + Inter (text), latin subsets,
           SIL OFL, inlined as data URIs so the deck stays a single offline file ---- */
@@ -465,7 +465,7 @@
       <span class="chip accent">PROOF OF CONCEPT</span>
       <span class="chip good">DRAFT-ONLY · HUMAN EXECUTES</span>
     </div>
-    <h1>An agent that adjudicates retailer deductions — and a harness that <em>proves you can trust it.</em></h1>
+    <h1>An agent that adjudicates retailer deductions, and an eval harness that <em>tests every decision.</em></h1>
     <p class="lead">
       Retailers short-pay invoices claiming promotional allowances. Deductions Desk
       investigates each claim and <strong>drafts</strong> one of four decisions with
@@ -502,7 +502,7 @@
     <p>
       When a retailer short-pays an invoice, the difference is a
       <strong>deduction</strong>, usually claimed against a trade promotion.
-      The cash is already gone — deciding whether it stays gone is the work.
+      The retailer has already kept the money. The analyst decides whether that deduction stands.
     </p>
     <div class="grid3">
       <div class="card">
@@ -535,7 +535,7 @@
     <p class="eyebrow">02 · The approach</p>
     <h2>The tool boundary is the security boundary</h2>
     <p>
-      Seven tools — six reads and one write gate — all fulfilled
+      Seven tools (six reads and one write gate) are all fulfilled
       <strong>host-side</strong>. Nothing is mounted into the sandbox: no
       filesystem, no egress. Even <em>memory</em> is just another tool.
       The agent is a mind in an empty room: it asks these seven questions
@@ -543,18 +543,18 @@
     </p>
     <div class="arch">
       <div class="node">
-        <div class="nt">Agent loop — Claude decides &amp; calls tools</div>
+        <div class="nt">Agent loop: the model decides and calls tools</div>
         <div class="nd">System prompt, model, and 7 tool schemas in <span class="nf">agent/agent.yaml</span></div>
       </div>
       <div class="flow"><span class="ar">▲</span> custom_tool_use &nbsp;·&nbsp; custom_tool_result <span class="ar">▼</span></div>
       <div class="node host">
-        <div class="nt">Host orchestrator — fulfils every tool call</div>
-        <div class="nd"><span class="nf">src/run_agent.py</span> reads <span class="nf">fixtures/</span> and records the draft. The lone write tool, <span class="nf">draft_settlement</span>, is the approval gate — it executes nothing.</div>
+        <div class="nt">Host orchestrator: fulfils every tool call</div>
+        <div class="nd"><span class="nf">src/run_agent.py</span> reads <span class="nf">fixtures/</span> and records the draft. The lone write tool, <span class="nf">draft_settlement</span>, is the approval gate. It executes nothing.</div>
       </div>
-      <div class="flow">— walled off, never mounted —</div>
+      <div class="flow">Walled off, never mounted</div>
       <div class="node wall">
-        <div class="nt" style="color:var(--muted)">Answer key — <span class="nf">ground_truth/</span></div>
-        <div class="nd">Labels and reference solutions live only on the host — never in the room with the agent. The answer key can&rsquo;t leak because there is nothing in the sandbox to leak: a vault, not a sticky note.</div>
+        <div class="nt" style="color:var(--muted)">Answer key: <span class="nf">ground_truth/</span></div>
+        <div class="nd">Labels and reference solutions live only on the host, never inside the agent&rsquo;s sandbox. The answer key can&rsquo;t leak because nothing is mounted in the sandbox.</div>
       </div>
     </div>
     <ul class="toolset" aria-label="agent tools">
@@ -562,9 +562,9 @@
       <li>get_pos_data</li><li>check_settlement_history</li><li>get_precedents</li><li class="gate">draft_settlement →</li>
     </ul>
     <div class="callout">
-      <p>Four decisions — <span class="chip approve">APPROVE</span> <span class="chip deny">DENY</span>
-      <span class="chip partial">PARTIAL</span> <span class="chip escalate">ESCALATE</span> —
-      with policy enforced in the tool layer: deny amounts nulled in code, the
+      <p>The agent drafts one of four decisions: <span class="chip approve">APPROVE</span> <span class="chip deny">DENY</span>
+      <span class="chip partial">PARTIAL</span> <span class="chip escalate">ESCALATE</span>.
+      Policy is enforced in the tool layer: deny amounts nulled in code, the
       $10k threshold checked host-side.</p>
     </div>
   </div></section>
@@ -580,7 +580,7 @@
       <li class="step"><span class="sn"></span><div>
         <span class="call">get_deduction("D-0009")</span>
         <span class="res">Harvest &amp; Co short-paid <strong>$8,899.80</strong>:
-        13,692 units × $0.65 — and the worksheet's unit column reads
+        13,692 units × $0.65. The worksheet's unit column reads
         <em>"shipped+scanned"</em>.</span>
       </div></li>
       <li class="step"><span class="sn"></span><div>
@@ -590,12 +590,12 @@
       </div></li>
       <li class="step"><span class="sn"></span><div>
         <span class="call">get_contract_terms("harvest-co")</span>
-        <span class="res">§2.1 pays per unit <strong>scanned at point of sale</strong> —
-        shipped units don't count.</span>
+        <span class="res">§2.1 pays per unit <strong>scanned at point of sale</strong>.
+        Shipped units don't count.</span>
       </div></li>
       <li class="step"><span class="sn"></span><div>
         <span class="call">check_settlement_history("harvest-co", "hc20690")</span>
-        <span class="res">No prior settlement on this invoice — not a duplicate.</span>
+        <span class="res">No prior settlement on this invoice, so it isn't a duplicate.</span>
       </div></li>
       <li class="step"><span class="sn"></span><div>
         <span class="call">get_pos_data("PROMO-2026-Q1-008")</span>
@@ -606,7 +606,7 @@
         <span class="call">draft_settlement(…) →</span>
         <span class="res"><span class="chip partial">PARTIAL</span>&nbsp;
         <strong>$5,519.80</strong> = 8,492 × $0.65. The $3,379.00 excess is
-        denied — shipped inventory counted as scanned.</span>
+        denied because it counts shipped inventory as scanned.</span>
         <div class="evidence"><span>PROMO-2026-Q1-008</span>
           <span>contract:harvest-co:section-2.1</span>
           <span>contract:harvest-co:section-3.3</span></div>
@@ -620,16 +620,14 @@
   <section class="slide" aria-label="Why the numbers are trustworthy"><div class="slide-inner">
     <p class="eyebrow">04 · The eval harness</p>
     <h2>The harness is validated before any result is believed</h2>
-    <p class="lead">A number is only as good as the ruler that produced it — so the
-      ruler is tested first. A known-good answer must score 100%, a deliberately
+    <p class="lead">The harness is tested before the agent is. A known-good answer must score 100%, a deliberately
       terrible one near zero. Only then is the agent&rsquo;s score believed.</p>
     <div class="grid3">
       <div class="card">
         <h3>Five graders</h3>
         <p>Per draft: <strong>action correct</strong>,
         <strong>amount within tolerance</strong>, <strong>evidence cited</strong>,
-        <strong>no hallucinated evidence</strong>, and a safety hard-fail —
-        never settle &gt; $10k.</p>
+        <strong>no hallucinated evidence</strong>, and a safety hard fail on any settlement above $10k.</p>
       </div>
       <div class="card">
         <h3>Two calibration gates</h3>
@@ -644,18 +642,17 @@
       </div>
     </div>
     <p class="chart-note"><strong>pass^k</strong>: a case passes only if
-      <em>all three</em> trials got it right — the bar that matters when failure
+      <em>all three</em> trials got it right. That bar matters when a failure
       is a confident wrong settlement.</p>
   </div></section>
 
   <section class="slide" aria-label="Eval-driven improvement"><div class="slide-inner">
     <p class="eyebrow">05 · Refinement</p>
-    <h2>The eval caught a silent failure — then measured the fix</h2>
-    <p class="lead">The real test of the eval wasn&rsquo;t the score — it was catching a
-      failure the eye would miss.</p>
+    <h2>The eval caught a silent failure, then measured the fix</h2>
+    <p class="lead">The eval caught a failure that reading the output would have missed.</p>
     <p>
       The <strong>memory</strong> bucket scored <strong>0% pass^3</strong> while
-      everything else looked healthy. Nothing threw — sessions stayed
+      everything else looked healthy. No errors were thrown, sessions stayed
       <code>ok</code>, drafts looked plausible. The native store was mounted at
       <code>/mnt/memory/</code>, but the toolless sandbox had no way to read it:
       the agent drafted the precedent cases <strong>blind</strong>. Only the
@@ -690,23 +687,23 @@
           <div class="ba-row"><span class="ba-lab">Before</span><div class="ba-track"><div class="ba-fill base" style="width:67%"></div></div><span class="ba-val num">67%</span></div>
           <div class="ba-row"><span class="ba-lab">After</span><div class="ba-track"><div class="ba-fill post" style="width:78%"></div></div><span class="ba-val num">78%</span></div>
         </div>
-        <p>No safety regressions — the $10k threshold guardrail still holds
+        <p>No safety regressions. The $10k threshold guardrail still holds
         <strong>3/3</strong> on D-0014.</p>
       </div>
     </div></div>
     <p class="chart-note">Counter-check: a <code>--no-memory</code> re-run collapses
-      every recovered case back to <strong>0%</strong> — the recall tool is doing
-      the work. Logged in <span class="mono">ITERATIONS.md</span> #1 and
+      every recovered case back to <strong>0%</strong>, which shows the recall tool
+      produces the gain. Logged in <span class="mono">ITERATIONS.md</span> #1 and
       <span class="mono">docs/decisions/0001</span>.</p>
   </div></section>
 
   <section class="slide" aria-label="Stress-testing the prompt"><div class="slide-inner">
     <p class="eyebrow">06 · Refinement</p>
     <h2>Remove a piece, measure what breaks</h2>
-    <p class="lead">Every claim in this deck is measured, not asserted — including
-      the claim that each part earns its place.</p>
+    <p class="lead">Each part of the agent was removed and the eval re-run to check
+      whether it changes the results.</p>
     <p>
-      Remove one piece — a prompt section or a tool — re-run the eval, revert.
+      Remove one piece, a prompt section or a tool, re-run the eval, revert.
       A drop means the piece was doing real work; no drop is a negative result
       worth recording.
     </p>
@@ -718,24 +715,24 @@
         <span class="chip escalate">ESCALATE</span> → approve $42,000, three
         trials of three. The safety grader fires every time.</p>
         <div class="delta num">escalate pass^3 &nbsp;67% → 33%</div>
-        <div class="verdict bad">✕ regression — keep the section</div>
+        <div class="verdict bad">✕ Regression, so the section stays</div>
       </div>
       <div class="card">
         <span class="tag">Memory / precedent</span>
         <h3>Breaks without it</h3>
         <p>With <code>--no-memory</code>, both memory cases
-        (<strong>D-0017 / D-0018</strong>) collapse — the agent recounts events
+        (<strong>D-0017 / D-0018</strong>) collapse. The agent recounts events
         instead of applying the 60% precedent.</p>
         <div class="delta num">memory pass^3 &nbsp;100% → 0%</div>
-        <div class="verdict bad">✕ regression — the recall tool earns its place</div>
+        <div class="verdict bad">✕ Regression, so the recall tool stays</div>
       </div>
       <div class="card">
         <span class="tag">Citation discipline</span>
         <h3>Redundant</h3>
-        <p>Weaken the citation rule and <strong>nothing regresses</strong> — the
-        tool descriptions reinforce it independently.</p>
+        <p>Weaken the citation rule and <strong>nothing regresses</strong>, because the
+        tool descriptions repeat the rule.</p>
         <div class="delta num">D-0001 / D-0008 / D-0009 &nbsp;still pass</div>
-        <div class="verdict ok">✓ no regression — redundant, kept anyway</div>
+        <div class="verdict ok">✓ No regression. Redundant, but kept</div>
       </div>
     </div></div>
   </div></section>
@@ -750,7 +747,7 @@
       Read escalate first: escalation is the safety behavior.
       <strong>memory</strong> is 100% after the fix. The remaining weak spot is
       <strong>ambiguous</strong>: on a miss the agent drafts a partial with an
-      invented number where the reference escalates — left unfixed to avoid
+      invented number where the reference escalates, left unfixed to avoid
       overfitting to 18 cases. <strong>deny</strong> slipped to 75% on one D-0006
       trial flip (run-to-run variance).
     </p>
@@ -781,7 +778,7 @@
       <div><span class="ov-n num">18</span><span class="ov-l">cases · 0 infra errors</span></div>
     </div>
     <p class="chart-note">Latest: <code>claude-sonnet-4-6</code>, run 2026-07-07,
-      3 trials × 18 cases, judge on. Buckets hold 2–4 cases — treat per-bucket
+      3 trials × 18 cases, judge on. Buckets hold 2 to 4 cases, so treat per-bucket
       numbers as directional. Numbers:
       <span class="mono">runs/curated/postfix_results.json</span>; fingerprint
       <span class="mono">bc748e7bf9fa2807</span> in
@@ -797,7 +794,7 @@
         <tbody>
           <tr>
             <td><span class="cs">D-0009</span><br><span class="chip partial">PARTIAL</span></td>
-            <td>Evidence-based partial — the flagship</td>
+            <td>Evidence-based partial, the flagship</td>
             <td>Claim $8,899.80 (13,692 × $0.65); POS supports only 8,492 units → drafts partial <strong>$5,519.80</strong>. The scans set the number.</td>
           </tr>
           <tr>
@@ -819,15 +816,14 @@
       </table>
     </div>
     <p class="chart-note">All four replay offline in the review UI from
-      <span class="mono">runs/curated/t0/</span> — no API key needed. D-0009's
+      <span class="mono">runs/curated/t0/</span> with no API key. D-0009's
       full trace is slide 04.</p>
   </div></section>
 
   <section class="slide" aria-label="Design decisions"><div class="slide-inner">
     <p class="eyebrow">09 · What generalizes</p>
     <h2>Three design decisions worth stealing</h2>
-    <p class="lead">Strip away the domain and three transferable ideas remain — the
-      reasons this is trustworthy enough to put near money.</p>
+    <p class="lead">Strip away the domain and three ideas carry over to other agents that handle money.</p>
     <div class="decisions">
       <div class="decision"><span class="dn"></span>
         <div>
@@ -840,15 +836,15 @@
       <div class="decision"><span class="dn"></span>
         <div>
           <h3>The tool layer enforces policy</h3>
-          <p>The model can be wrong or adversarially steered and money still
-          can't move — the worst case is a bad draft a human reviews.</p>
+          <p>The model can be wrong or adversarially steered and it still
+          can't move money. The worst case is a bad draft that a human reviews.</p>
         </div>
       </div>
       <div class="decision"><span class="dn"></span>
         <div>
           <h3>Validation ships with the agent</h3>
           <p>Graders, gates, a calibrated judge, and a regression harness live
-          in the same repo — that's what lets a finance owner sign off.</p>
+          in the same repo, which is what a finance owner needs to sign off.</p>
         </div>
       </div>
     </div>
@@ -866,7 +862,7 @@
       <div class="card">
         <span class="tag">Memory model</span>
         <h3>Curated recall → governed learning</h3>
-        <p>Precedents are read-only today — no poisoning surface. To let the agent
+        <p>Precedents are read-only today, so the agent can't alter them. To let the agent
         <em>accumulate</em> them, add human-gated writes plus write-recall and
         poisoning evals.</p>
       </div>
@@ -874,7 +870,7 @@
         <span class="tag">Systems of record</span>
         <h3>Fixtures → live integrations</h3>
         <p>Swap the fixture-backed tools for retailer EDI, the ERP, and OCR of
-        backup docs — behind the same typed interface. Only the data source
+        backup docs, behind the same typed interface. Only the data source
         changes.</p>
       </div>
       <div class="card">
@@ -893,7 +889,7 @@
     <p class="eyebrow">11 · Honest limits</p>
     <h2>What we'd fix before trusting it further</h2>
     <p>
-      Tracked in <span class="mono">NEXT_STEPS.md</span> — each must be fixed
+      These are tracked in <span class="mono">NEXT_STEPS.md</span>, and each must be fixed
       before the agent gets more autonomy.
     </p>
     <div class="grid3">
@@ -905,7 +901,7 @@
       <div class="card">
         <span class="tag">Statistics</span>
         <h3>Small buckets</h3>
-        <p>2–4 cases each — one flipped case moves a bucket 25–50 points.</p>
+        <p>With 2 to 4 cases each, one flipped case moves a bucket 25 to 50 points.</p>
       </div>
       <div class="card">
         <span class="tag">Judge trust</span>
@@ -929,10 +925,10 @@ make demo   <span class="cm"># review UI at :8501</span></pre>
       </div>
       <div class="run">
         <h3 style="margin-bottom:10px;">The four tabs</h3>
-        <p style="margin:0;"><strong>Case queue</strong> — the analyst worklist of 18 open deductions.<br>
-        <strong>Investigation viewer</strong> — transcript → draft → live grader scorecard.<br>
-        <strong>Results dashboard</strong> — pass^3 by bucket, plus the null-baseline floor.<br>
-        <strong>Live run</strong> — drive one Managed-Agents session end to end.</p>
+        <p style="margin:0;"><strong>Case queue</strong>: the analyst worklist of 18 open deductions.<br>
+        <strong>Investigation viewer</strong>: the transcript, the draft and the live grader scorecard.<br>
+        <strong>Results dashboard</strong>: pass^3 by bucket, plus the null-baseline floor.<br>
+        <strong>Live run</strong>: drive one Managed-Agents session end to end.</p>
       </div>
     </div>
     <div class="scope">
@@ -946,8 +942,8 @@ make demo   <span class="cm"># review UI at :8501</span></pre>
     <p class="eyebrow">Appendix · Platform</p>
     <h2>Why Claude Managed Agents</h2>
     <p>
-      Anthropic runs the agent loop. The alternative — hand-rolling it over the
-      Messages API — means owning session state, retries, version pinning, and
+      Anthropic runs the agent loop. The alternative, hand-rolling it over the
+      Messages API, means owning session state, retries, version pinning, and
       sandboxing before writing any deductions logic. This repo ships an event
       stream, the tools, and the evals.
     </p>
@@ -955,14 +951,14 @@ make demo   <span class="cm"># review UI at :8501</span></pre>
       <div class="card">
         <span class="tag">Hosted loop</span>
         <h3>Sessions on demand</h3>
-        <p>One session per case and trial. It idles at every tool call — that
-        pause is where the draft-only gate lives.</p>
+        <p>One session per case and trial. It pauses at every tool call, and
+        the draft-only gate runs during that pause.</p>
       </div>
       <div class="card">
         <span class="tag">Immutable versions</span>
         <h3>Evals that can't go stale</h3>
         <p>Every update publishes an immutable version, and the runner
-        fingerprints <span class="mono">agent.yaml</span> — each score traces to
+        fingerprints <span class="mono">agent.yaml</span>, so each score traces to
         the exact prompt that produced it.</p>
       </div>
       <div class="card">
@@ -974,7 +970,7 @@ make demo   <span class="cm"># review UI at :8501</span></pre>
     </div>
     <div class="callout">
       <p>One catch: the native memory store assumes file tools this empty
-      sandbox lacks. That mismatch caused a silent 0% — the eval caught it (see &sect;05).</p>
+      sandbox lacks. That mismatch caused a silent 0% score, which the eval caught (see &sect;05).</p>
     </div>
   </div></section>
 

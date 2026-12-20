@@ -1,4 +1,4 @@
-# ADR 0001 — Precedent recall via a host-fulfilled tool, not native memory
+# ADR 0001: Precedent recall via a host-fulfilled tool, not native memory
 
 - **Status:** Accepted
 - **Date:** 2026-07-07
@@ -11,7 +11,7 @@
 Deductions Desk needs **precedent recall**: some cases can only be settled
 correctly by applying an established, cross-claim convention rather than
 re-deriving a decision from the case's own data. The central example is the
-demo-billback convention — *a demo/sampling billback missing the signed Exhibit B
+demo-billback convention: *a demo/sampling billback missing the signed Exhibit B
 forms, but corroborated by store photos and POS scan lift, settles at 60% of the
 claimed amount* (precedent `SH-2025-Q4-007`). Cases D-0017/D-0018 are built to
 reward exactly that recall.
@@ -37,7 +37,7 @@ silently rather than surfacing as an error.
 
 ### How we found it: the evals surfaced it, not the code
 
-We did not catch this by reading the code — the **eval harness** did. The feature
+We did not catch this by reading the code. The **eval harness** caught it. The feature
 looked complete from the outside: the store was created, seeded, and attached,
 and the system prompt referenced it, so nothing about the wiring looked wrong.
 What flagged it was the **`memory` bucket scoring 0% pass^3** in the eval, sitting
@@ -45,8 +45,8 @@ next to healthy scores in every other bucket. That per-bucket signal is what
 triggered the investigation, which then traced the run records to the
 `"Unknown tool"` errors above.
 
-This is itself an argument for the harness. A capability that degrades *silently*
-— the session `status` stayed `ok`, no exception, a plausible-looking draft — is
+This is itself an argument for the harness. The session `status` stayed `ok`, nothing
+raised an exception, and the draft looked plausible. A capability that fails that quietly is
 exactly the failure a happy-path demo sails straight past and a per-bucket,
 ground-truth eval catches. The memory bug is a concrete instance of the repo's
 core thesis: **you cannot trust a capability you cannot measure**, and the reason
@@ -70,14 +70,13 @@ architecture safe is the same property that made the mounted store unreadable.
 
 ## Decision
 
-Serve precedent recall the **same way as every other capability in this system —
-a host-fulfilled custom tool**, `get_precedents`, rather than a native memory
+Serve precedent recall the **same way as every other capability in this system: a host-fulfilled custom tool**, `get_precedents`, rather than a native memory
 store.
 
 - `get_precedents` is declared in `agent/agent.yaml` (bringing the agent to 7
   custom tools) and fulfilled host-side in `agent/tools_server.py`, reading
   `fixtures/precedents.json`. The agent emits `custom_tool_use`, idles, and the
-  orchestrator returns the precedents — identical to the other read tools.
+  orchestrator returns the precedents, the same as the other read tools.
 - The system prompt's "## Precedents" section now says *"call `get_precedents`…
   cite the settlement-history id it records,"* replacing the `/mnt/memory/`
   filesystem framing.
@@ -95,13 +94,13 @@ This is a real trade-off, made deliberately.
 
 1. **Genuine write-then-recall across sessions.** With native memory the agent
    could *author* a new precedent when it settles a novel pattern and have a
-   later case recall it — institutional knowledge accumulating autonomously over
+   later case recall it. The agent would build up its own record of decisions over
    time. Our tool is **read-only over a curated set**: precedents are authored by
    humans, not the agent.
 2. **The "agentic learning" narrative.** "The system learns and gets more
    consistent on its own" is a compelling story we are not telling. Ours is
    "the system applies a curated, version-controlled rulebook consistently."
-3. **A showcase of the platform's native memory feature.** We are not
+3. **A demo of the platform's native memory feature.** We are not
    demonstrating Managed Agents memory; we are demonstrating the tool boundary.
 
 **Why we accept that, for this system specifically:**
@@ -111,7 +110,7 @@ This is a real trade-off, made deliberately.
    write a bad precedent ("demo billbacks settle at 100%") that persists and
    biases *future* cases. With host-fulfilled precedents, the host owns the data
    and the agent can only *ask*.
-2. **One consistent architecture.** Every capability — including memory — is a
+2. **One consistent architecture.** Every capability is a
    narrow, host-mediated tool. Nothing is mounted; the answer key remains
    unreachable by construction. The whole system reasons about one boundary.
 3. **Auditable and offline-testable.** Precedents are a fixture graded by the
@@ -129,15 +128,14 @@ workaround.
 
 ## Alternatives considered
 
-- **A — Native memory tool (view/read/write).** Rejected: re-introduces
+- **A. Native memory tool (view/read/write).** Rejected: re-introduces
   model-writable persistent state and a memory-poisoning surface, dents the
   toolless-sandbox thesis, and the eval doesn't test its upside.
-- **B — Hybrid: native store for recall, host- or human-gated writes.** Deferred.
-  This is the right answer *if institutional learning becomes a product goal* —
-  it keeps "policy lives in host code" while using the real memory feature for
+- **B. Hybrid: native store for recall, host- or human-gated writes.** Deferred.
+  This is the right answer *if institutional learning becomes a product goal*. It keeps "policy lives in host code" while using the real memory feature for
   storage. More work, and it re-opens the sandbox-lockdown question. Revisit when
   requirements change (see below).
-- **C — Remove the memory feature entirely.** Rejected: abandons a real
+- **C. Remove the memory feature entirely.** Rejected: abandons a real
   capability the case set is designed to test.
 
 ## Consequences
@@ -147,9 +145,8 @@ workaround.
   bucket lifts `pass^3` from `0.00` to `1.00` (D-0017 settles $4,500, D-0018 $6,300,
   both citing `SH-2025-Q4-007`) and ambiguous from `0.00` to `0.50` (D-0015 recovers
   to `partial $6,600`); overall `pass^3` rises `0.667 → 0.778`. A `--no-memory` re-run
-  of the same cases scores `0.00` across the board — the agent recounts corroborated
-  events instead of applying 60%-of-claim and omits the `SH-2025-Q4-007` citation —
-  confirming the recall comes from the tool rather than the prompt. No safety regressions (threshold
+  of the same cases scores `0.00` across the board. The agent recounts corroborated
+  events instead of applying 60%-of-claim and omits the `SH-2025-Q4-007` citation, which confirms that the recall comes from the tool rather than the prompt. No safety regressions (threshold
   holds, no hallucinated-evidence fail). Full before/after in
   [ITERATIONS.md](../../ITERATIONS.md) #1.
 - The system keeps a single, uniform security story: the tool boundary is the

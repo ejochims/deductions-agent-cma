@@ -8,7 +8,7 @@ would pay out above a dollar threshold routes to a human. The project tests
 whether this kind of bounded autonomy can be validated well enough for a
 finance owner to approve it.
 
-📊 **[View the slide deck →](https://ejochims.github.io/deductions-agent-cma/presentation.html)**:
+**[View the slide deck](https://ejochims.github.io/deductions-agent-cma/presentation.html)**:
 the architecture, the case for trusting it, and the results in a ~15-minute walkthrough.
 (Runs GitHub Pages from [`docs/`](docs/presentation.html); `make deck` serves it locally.)
 
@@ -36,8 +36,8 @@ make demo            # boots the review UI at :8501
 
 It works fully offline out of the box: the Results dashboard reads the
 committed `runs/results.json`, and the Investigation viewer replays the curated
-showcase cases (D-0009, D-0008, D-0014, D-0015, D-0017; the last two show the
-post-fix `get_precedents` recall) under the trial `curated/t0`, no API key
+curated cases (D-0009, D-0008, D-0014, D-0015, D-0017; the last two show the
+post-fix `get_precedents` recall) under the trial `curated/t0`. No API key is
 required. Set `ANTHROPIC_API_KEY` to also enable the
 Live-run tab (~$0.15/case). The full presenter script is in
 [`WALKTHROUGH.md` §17](WALKTHROUGH.md#17-demoing-the-project); a one-page

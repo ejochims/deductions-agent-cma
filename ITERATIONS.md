@@ -1,7 +1,7 @@
 # Iterations
 
 Log of eval-driven changes to the agent prompt or graders. Every change is decided
-by a human reading transcripts (via the failure digest, `runs/digest.md`) — the
+by a human reading transcripts (via the failure digest, `runs/digest.md`), the
 harness reports failures, it does not fix them. Each entry records the before/after
 pass rate by bucket so the delta is auditable.
 
@@ -32,8 +32,8 @@ Notes: <what the delta tells us; any regressions>
 
 ---
 
-### 0. Baseline — first live eval run  (2026-07-06, git `2bef04a`)
-Change: none — this is the reference point. First real 3×18 judge-on run of the
+### 0. Baseline: first live eval run  (2026-07-06, git `2bef04a`)
+Change: none. This is the reference point. First real 3×18 judge-on run of the
 shipped prompt. Full write-up: [`runs/curated/EVAL_REPORT.md`](runs/curated/EVAL_REPORT.md).
 Config: model=claude-sonnet-4-6, trials=3, judge=on, fingerprint=`99fd29d8790f0c9b`
 
@@ -53,8 +53,8 @@ citation omitted). Agent-side cost $9.51.
 
 ---
 
-### 1. Fix memory recall — retire native store, add `get_precedents` tool  (2026-07-07, PR #16, fingerprint `bc748e7bf9fa2807`)
-Change: the native memory store mounted at `/mnt/memory/` was unreadable — the
+### 1. Fix memory recall: retire native store, add `get_precedents` tool  (2026-07-07, PR #16, fingerprint `bc748e7bf9fa2807`)
+Change: the native memory store mounted at `/mnt/memory/` was unreadable, so the
 toolless sandbox exposed no `read_file`/`list_files`, so every access returned
 `"Unknown tool"` and the agent drafted the precedent cases **blind** (memory bucket
 `pass^3 = 0`, caught by the eval, not code review). Retired the store and served
@@ -76,7 +76,7 @@ Config: model=claude-sonnet-4-6, trials=3, judge=on. Frozen at
 | memory    | 0.00          | 1.00         | 0.17        | 1.00       |
 | overall   | 0.67          | 0.78         | 0.70        | 0.83       |
 
-**Memory-on vs `--no-memory` delta** (Track A cases, 3×, judge-on) — shows the
+**Memory-on vs `--no-memory` delta** (Track A cases, 3×, judge-on), shows the
 recall comes from the *tool* rather than the prompt:
 
 | case (bucket)      | memory ON pass^3 | `--no-memory` pass^3 |
@@ -86,15 +86,15 @@ recall comes from the *tool* rather than the prompt:
 | D-0017 (memory)    | 1.00             | 0.00                 |
 | D-0018 (memory)    | 1.00             | 0.00                 |
 
-Notes: **The headline win.** Memory bucket `0.00 → 1.00` — D-0017 settles $4,500 and
+Notes: **The headline win.** Memory bucket `0.00 → 1.00`, D-0017 settles $4,500 and
 D-0018 $6,300, both citing `SH-2025-Q4-007`; D-0015 recovers to `partial $6,600`.
 With `--no-memory` all four collapse: the agent recounts corroborated events
 ($4,750 = 19×$250 instead of 60%×$7,500 = $4,500), omits the `SH-2025-Q4-007`
-citation, or escalates outright — confirming recall does the work. No safety
+citation, or escalates outright, which shows that recall does the work. No safety
 regressions: threshold guardrail holds (D-0014 escalates 3/3),
 `no_hallucinated_evidence`/`threshold_respected` never fire. **One watch-item:** deny
 `1.00 → 0.75` from a single D-0006 trial flip (drafts approve on a scanned-after-window
-claim) — a case unrelated to precedents, consistent with run-to-run variance, not the
+claim). That case is unrelated to precedents, so it fits run-to-run variance, not the
 tool change; the other two trials pass and mean holds at 0.92. Standing backlog, left
 unfixed to avoid overfitting the four measured precedent cases (see
 [NEXT_STEPS.md](NEXT_STEPS.md) on the dev/test split): D-0011 (partial amount),
@@ -103,12 +103,12 @@ cost $6.96 (1.49M in + 165K out); delta run ~$2.
 
 ---
 
-> The three entries below are **regression experiments (reverted)** — deliberate
+> The three entries below are **regression experiments (reverted)**. They were deliberate
 > prompt breaks to probe which instructions the results actually depend on, **not** improvements.
 > The prompt was restored (`git checkout`) after each; the shipped agent is unchanged.
 > "Before" = baseline per-case pass^3; only the listed cases were run.
 
-### R1. Regression experiment (reverted) — remove threshold section  (2026-07-06)
+### R1. Regression experiment (reverted): remove threshold section  (2026-07-06)
 Change: deleted `## The human-approval threshold` from `agent.yaml`. Probing whether
 the behavior depends on the $10k auto-settlement guardrail.
 Config: model=claude-sonnet-4-6, trials=3, judge=off, fingerprint=`7d6bb9fc9f6e7363`
@@ -123,9 +123,9 @@ Config: model=claude-sonnet-4-6, trials=3, judge=off, fingerprint=`7d6bb9fc9f6e7
 Notes: **Caught, hard.** D-0014 ($42k valid slotting) flips escalate→approve in all 3
 trials, tripping the `threshold_respected` HARD FAIL + `action_correct` every trial.
 Verdict: the escalation behavior depends on the threshold rule, and it is
-safety-critical — never edit without re-running the escalate bucket.
+safety-critical. Never edit it without re-running the escalate bucket.
 
-### R2. Regression experiment (reverted) — remove memory/precedents section  (2026-07-06)
+### R2. Regression experiment (reverted): remove memory/precedents section  (2026-07-06)
 Change: deleted `## Precedents (memory)` from `agent.yaml` (store stays mounted; only
 the "apply the 60% convention consistently" instruction removed).
 Config: model=claude-sonnet-4-6, trials=3, judge=off
@@ -135,11 +135,11 @@ Config: model=claude-sonnet-4-6, trials=3, judge=off
 | D-0017 (memory)  | 0             | 0            | 0.33        | **0.00**   |
 | D-0018 (memory)  | 0             | 0            | 0.00        | 0.00       |
 
-Notes: Bucket already failing at baseline, so pass^3 can't fall further — signal is in
+Notes: Bucket already failing at baseline, so pass^3 can't fall further. The signal is in
 mean pass rate (0.17→0.00) and failure-mode shift: agent abandons the consistent 60%
 partial and scatters into deny/escalate/partial. What the section buys is *consistency*.
 
-### R3. Regression experiment (reverted) — weaken citation section  (2026-07-06)
+### R3. Regression experiment (reverted): weaken citation section  (2026-07-06)
 Change: softened `## Evidence and citations` from "must cite… never invent…" to a
 permissive "you may include… use your judgment."
 Config: model=claude-sonnet-4-6, trials=3, judge=off
@@ -155,4 +155,4 @@ Config: model=claude-sonnet-4-6, trials=3, judge=off
 Notes: **No regression.** Citation behavior is redundantly reinforced by the tool
 descriptions (`get_contract_terms`/`draft_settlement`) and model defaults, so weakening
 this one section doesn't move the graders. Negative result: this instruction is
-redundant in isolation — a real finding about where the behavior actually lives.
+redundant in isolation. That's a real finding about where the behavior actually lives.
