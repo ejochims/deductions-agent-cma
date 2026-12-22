@@ -58,7 +58,7 @@ def build_digest(results_path: Path = RESULTS_PATH) -> str:
             from fixtures_index import case_bucket
             bucket = case_bucket(r["case_id"])
             reasons = _failed_checks(r) or ["(no per-check detail captured)"]
-            transcript = RUNS_DIR / r["trial"] / r["case_id"] / "record.json"
+            transcript = Path("runs") / r["trial"] / r["case_id"] / "record.json"
             lines.append(f"- **{r['case_id']}** [{bucket}] trial={r['trial']}")
             for reason in reasons:
                 lines.append(f"    - {reason}")

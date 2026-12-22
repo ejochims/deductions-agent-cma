@@ -17,3 +17,21 @@ __pycache__/
 .env
 local.env
 *.env
+
+# Local credentials and signing keys
+.env.*
+!.env.example
+!.env.sample
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+id_ecdsa
+.sf/
+.sfdx/

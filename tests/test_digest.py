@@ -32,7 +32,7 @@ def test_digest_lists_failure_with_bucket_and_transcript(tmp_path):
     assert "D-0014" in text and "[escalate]" in text
     assert "action_correct" in text and "threshold_respected" in text
     assert "judge/no_unsupported" in text
-    assert "record.json" in text  # transcript path
+    assert "transcript: runs/" in text and "record.json" in text  # transcript path
 
 
 def test_digest_lists_infra_errors_separately(tmp_path):
