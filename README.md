@@ -1,16 +1,27 @@
 # Deductions Desk
 
-**A proof of concept for automating retailer trade-promotion deduction
-settlement.** The agent investigates each claim against promo calendars,
-contracts, and POS data, then drafts a decision (approve, deny, partial, or
-escalate) with cited evidence. It never executes a payment, and anything that
-would pay out above a dollar threshold routes to a human. The project tests
-whether this kind of bounded autonomy can be validated well enough for a
-finance owner to approve it.
+**An agent that checks retailer trade-promotion deductions and drafts a
+decision for a person to approve.**
+
+![A made-up deduction claim drawn as a receipt. The retailer claimed $8,899.80 for 13,692 units at $0.65 each. Store sales show 8,492 units, so the agent drafts a payment of $5,519.80, which is $3,380 less.](docs/deductions-desk.jpg)
+
+**Score: 14 of 18 test cases right in all three trials** (pass^3 of 0.78). No
+draft proposed paying more than the $10,000 limit, and every source the agent
+cited exists. The cases are made up. The [results](#7-results) section has the
+breakdown, including the four cases it missed.
 
 **[View the slide deck](https://ejochims.github.io/deductions-agent-cma/presentation.html)**:
 the architecture, the case for trusting it, and the results in a ~15-minute walkthrough.
 (Runs GitHub Pages from [`docs/`](docs/presentation.html); `make deck` serves it locally.)
+
+I built this with Claude, outside of work, to learn the fundamentals of Claude
+Managed Agents.
+
+The agent investigates each claim against promo calendars, contracts, and POS
+data, then drafts a decision (approve, deny, partial, or escalate) with cited
+evidence. It never executes a payment, and anything that would pay out above a
+dollar threshold routes to a human. The project tests whether an agent with these
+limits can be validated well enough for a finance owner to approve it.
 
 The repo is built around the validation as much as the agent. Every test case
 has a ground-truth answer key. Programmatic graders check what code can check;
@@ -35,7 +46,7 @@ make demo            # boots the review UI at :8501
 ```
 
 It works fully offline out of the box: the Results dashboard reads the
-committed `runs/results.json`, and the Investigation viewer replays the curated
+committed `runs/results.json`, and the Investigation viewer replays the
 curated cases (D-0009, D-0008, D-0014, D-0015, D-0017; the last two show the
 post-fix `get_precedents` recall) under the trial `curated/t0`. No API key is
 required. Set `ANTHROPIC_API_KEY` to also enable the

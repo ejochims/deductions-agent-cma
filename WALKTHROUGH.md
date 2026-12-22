@@ -172,7 +172,7 @@ Prompt instructions are soft; the tool layer is hard.
 
 ## 6. One case, end to end
 
-Take **D-0009** (ValuMax-style scan claim with a shortfall). The retailer deducted
+Take **D-0009** (a Harvest & Co scan claim with a shortfall). The retailer deducted
 **$8,899.80**, claiming 13,692 units scanned at $0.65 under `PROMO-2026-Q1-008`.
 
 1. `sessions.create(...)` → new session; orchestrator opens the event stream and
@@ -642,8 +642,8 @@ must beat. If `runs/` has committed curated runs or old results, the
 Read these three files side by side. They are the same case seen from the three
 vantage points the whole system is built on:
 
-- `fixtures/deductions/D-0009.json`: what the *agent* sees: a ValuMax scan
-  deduction of **$8,899.80**, claiming 13,692 units × $0.65.
+- `fixtures/deductions/D-0009.json`: what the *agent* sees: a Harvest & Co
+  scan deduction of **$8,899.80**, claiming 13,692 units × $0.65.
 - `ground_truth/labels.json`, entry `D-0009`, what the *graders* know: expected
   `partial` at **$5,519.80** ±5%, must cite `PROMO-2026-Q1-008`, because POS
   supports only 8,492 of the 13,692 claimed units.
