@@ -217,7 +217,7 @@ class ToolServer:
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / "settlement.json"
         out_path.write_text(json.dumps(settlement, indent=2) + "\n")
-        return {"status": "drafted", "path": str(out_path), "settlement": settlement}
+        return {"status": "drafted", "path": out_path.relative_to(self.runs.parent).as_posix(), "settlement": settlement}
 
     # ------------------------------------------------------------ dispatch
     def dispatch(self, name: str, tool_input: dict, trial: str) -> dict:

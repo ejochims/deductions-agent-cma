@@ -52,6 +52,7 @@ def test_draft_settlement_writes_file_and_nulls_amount(tmp_path):
         "case_id": "D-0008", "action": "deny", "amount": 12000.0,
         "justification": "dup", "evidence_ids": ["SH-2025-Q4-011"]}, "t")
     assert res["status"] == "drafted"
+    assert res["path"] == f"{tmp_path.name}/t/D-0008/settlement.json"
     written = json.loads((tmp_path / "t" / "D-0008" / "settlement.json").read_text())
     assert written["action"] == "deny" and written["amount"] is None
 
