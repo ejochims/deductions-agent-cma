@@ -465,7 +465,7 @@
       <span class="chip accent">PROOF OF CONCEPT</span>
       <span class="chip good">DRAFT-ONLY · HUMAN EXECUTES</span>
     </div>
-    <h1>An agent that adjudicates retailer deductions, and an eval harness that <em>tests every decision.</em></h1>
+    <h1>An agent that checks retailer deductions, and an eval harness that <em>tests every decision.</em></h1>
     <p class="lead">
       Retailers short-pay invoices claiming promotional allowances. Deductions Desk
       investigates each claim and <strong>drafts</strong> one of four decisions with
@@ -605,7 +605,7 @@
       <li class="step gate"><span class="sn"></span><div>
         <span class="call">draft_settlement(…) →</span>
         <span class="res"><span class="chip partial">PARTIAL</span>&nbsp;
-        <strong>$5,519.80</strong> = 8,492 × $0.65. The $3,379.00 excess is
+        <strong>$5,519.80</strong> = 8,492 × $0.65. The $3,380.00 excess is
         denied because it counts shipped inventory as scanned.</span>
         <div class="evidence"><span>PROMO-2026-Q1-008</span>
           <span>contract:harvest-co:section-2.1</span>
@@ -614,7 +614,8 @@
     </ol>
     <p class="chart-note">Committed at
       <span class="mono">runs/curated/t0/D-0009/</span>; replays offline in the
-      review UI, graded live against ground truth.</p>
+      review UI, graded live against ground truth. The agent's
+      note there says $3,379.00, a $1 slip.</p>
   </div></section>
 
   <section class="slide" aria-label="Why the numbers are trustworthy"><div class="slide-inner">

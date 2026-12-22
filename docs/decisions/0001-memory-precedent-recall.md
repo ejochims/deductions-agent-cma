@@ -122,8 +122,8 @@ This is a real trade-off, made deliberately.
    write-then-recall. Adopting native memory today would add a capability (and an
    attack surface) the harness does not measure.
 
-For a proof of concept whose entire differentiator is *bounded autonomy you can
-trust with money*, the host-fulfilled tool is the more coherent choice, not a
+For a proof of concept that tests whether an agent with fixed limits can be
+trusted with money, the host-fulfilled tool is the more coherent choice, not a
 workaround.
 
 ## Alternatives considered

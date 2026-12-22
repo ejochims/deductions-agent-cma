@@ -27,8 +27,8 @@ over_threshold = sum(1 for c in cases if c["amount"] > 10_000)
 st.title("Deductions Desk")
 st.markdown(
     f"<div style='margin:-6px 0 4px 0;color:{theme.INK_2};'>"
-    "Trade-promotion deduction settlement with bounded autonomy — the agent "
-    "<b>drafts</b>, never executes; anything above &#36;10,000 routes to a human."
+    "Trade-promotion deduction settlement. The agent <b>drafts</b> decisions and "
+    "never executes a payment. Anything above &#36;10,000 routes to a human."
     "</div>",
     unsafe_allow_html=True,
 )
